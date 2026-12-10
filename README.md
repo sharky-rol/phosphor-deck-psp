@@ -1,5 +1,7 @@
 # Phosphor Deck
 
+ [Buy me a coffee](https://buymeacoffee.com/catalinolteanu)
+
 A Winamp-inspired MP3 player for Sony PSP. The classic three-panel layout puts a live spectrum, real 10-band equalizer and scrolling playlist on one screen. Hit **L + R** for a fullscreen, music-driven visualizer.
 
 ![Phosphor Deck playing a track with the spectrum, 10-band EQ and playlist visible](docs/screenshots/player.png)
