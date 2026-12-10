@@ -1,0 +1,29 @@
+PHOSPHOR DECK - RELINKING THE PSP EXECUTABLE
+
+The EBOOT uses pthread-embedded, statically linked under the LGPL. The project
+places no restriction on modifying the executable for your own use or on
+reverse engineering it to debug changes to that library.
+
+The companion Phosphor-Deck-v1.0.0-relink.zip includes the original PSP target
+application object files, the packaging script and its inputs, and the complete
+upstream pthread-embedded source at commit 97fe4ce006b420894f2bcaeb530d1f1f53111fc2.
+Find it next to the installable ZIP on the release page:
+https://github.com/sharky-rol/phosphor-deck-psp/releases/tag/v1.0.0
+
+The build used PSPDEV with PSP GCC 15.2.0. See licenses/pspdev-components.txt in
+the source tree for exact component revisions. To relink using a modified
+library, build libpthread.a with its upstream PSP build in platform/psp. Use a
+copy of the matching PSPDEV installation with that library installed in
+psp/lib/libpthread.a; don't overwrite your working SDK. Alternatively, use the
+unmodified PSPDEV installation to relink with the original library.
+
+Extract the relink ZIP to a writable working directory. Then run from that
+folder with Bash (Git Bash on Windows):
+
+  export PSPDEV=/path/to/pspdev
+  RELINK_ONLY=1 bash tools/psp/build.sh
+
+The relink mode reads the supplied build/PHOSPHOR-*.o files instead of compiling
+source and produces build/EBOOT-PHOSPHOR.PBP. The source repo also supports full
+rebuilds without RELINK_ONLY. The application code is 0BSD; dependency licenses
+are included separately.

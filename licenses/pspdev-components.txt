@@ -1,0 +1,6 @@
+newlib 9e0a073634ad73e8e088f2e071c55a9fe5d39709 2025-05-17 autoreconf
+pthread-embedded 97fe4ce006b420894f2bcaeb530d1f1f53111fc2 2026-05-12 Merge pull request #3 from fjtrujy/fix/mutex-null-handle-rejection
+gcc 1a33997924916ff5a6f61b64179ff9c8921f46c6 2026-05-11 Merge pull request #10 from pspdev/allegrex-v15.2.0-fedore-fix
+pspsdk 9de3ef274702e2f4975bb68569fb3ec4e4a8efe3 2026-06-12 Merge pull request #366 from santiago046/master
+ebootsigner 17d6386f034ac922f540ca78200961761b23ecae 2024-01-09 Merge pull request #4 from pspdev/make-readme-readable-on-github
+pspdev 09a0a6f181499393073d1159d5f5f12a342a9265 2026-06-11 fix(scripts): pin psp-pacman to pacman-6.0.1 (7.1.0 breaks MSYS2 install)
