@@ -17,6 +17,7 @@
 #include "font.h"
 #include "input.h"
 #include "audio.h"
+#include "browser.h"
 #include "eq.h"
 #include "preset.h"
 #include "viz.h"
@@ -623,7 +624,7 @@ static void focus_ring(int x, int y, int w, int h) {
 }
 
 static const char *const menu_label[MENU_ITEM_COUNT] = {
-    "Rescan music", "Remove track", "EQ self-test (QA)", "Exit"
+    "Rescan music", "Remove track", "EQ self-test (QA)", "Exit", "Browse files"
 };
 
 /* START menu: centered 160x70 panel, focused item filled with green COL_ACTIVE.
@@ -656,7 +657,9 @@ void ui_draw_all(void) {
     playlist_window();
 
     input_focus(&win, &ctl);
-    if (input_menu_is_open()) {
+    if (browser_active()) {
+        browser_draw();
+    } else if (input_menu_is_open()) {
         menu_overlay(ctl);          /* drawn last — covers every panel */
     } else {
         int x, y, w, h;

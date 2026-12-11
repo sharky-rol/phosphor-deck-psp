@@ -12,7 +12,7 @@ A Winamp-inspired MP3 player for Sony PSP. The classic three-panel layout puts a
 
 1. Download `Phosphor-Deck-v1.0.0.zip` from [Releases](https://github.com/sharky-rol/phosphor-deck-psp/releases).
 2. Extract it to the root of your Memory Stick (or your PPSSPP Memory Stick folder). The executable should be at `PSP/GAME/PHOSPHOR/EBOOT.PBP`.
-3. Put your `.mp3` files directly in the root-level `MUSIC` folder. Subfolders aren't scanned. No music is included.
+3. Put `.mp3` files directly in the root-level `MUSIC` folder to load them at startup. In builds that include the file browser, add tracks from subfolders or elsewhere via **START → Browse files**. No music is included.
 4. On PSP, launch **Phosphor Deck** from **Game → Memory Stick**. In PPSSPP, you can also open the `EBOOT.PBP` directly.
 
 This is user-mode homebrew. The public build was tested in PPSSPP 1.20.4 and targets PSP firmware 6.60; use a PSP setup that can run homebrew.
@@ -30,6 +30,8 @@ This is user-mode homebrew. The public build was tested in PPSSPP 1.20.4 and tar
 | **L + R** | Enter or leave the fullscreen visualizer |
 | **← / →** in fullscreen | Switch visualizer presets |
 | **↑** in fullscreen | Toggle Cruise, which changes presets during playback |
+
+**Browse files (current source builds):** Open **START → Browse files**. Use **↑ / ↓** to select a folder or MP3, **○** to open or add it, **×** for the parent folder, and **START** to close. Adding a track keeps the current song playing and appends the new track to the current queue. The startup scan still only loads the top level of `MUSIC`.
 
 Use the PSP's hardware volume buttons. The VOL and BAL displays are decorative.
 

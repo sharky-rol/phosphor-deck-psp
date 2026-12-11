@@ -4,7 +4,7 @@
 #define WINAMP_H
 
 /* Bump on every task that changes observable behavior QA depends on (monotonic). */
-#define APP_BUILD_ID 24
+#define APP_BUILD_ID 25
 #define APP_VERSION  "1.0"
 
 /* ------------------------------------------------------------------ screen */
@@ -230,9 +230,9 @@
  * Centered 160x70 panel over the whole screen (480x272 -> at 160,101).
  * Items are 14px rows; the focused one is filled with COL_ACTIVE. */
 #define MENU_W          160
-#define MENU_H          70
+#define MENU_H          84
 #define MENU_X          160
-#define MENU_Y          101
+#define MENU_Y          94
 #define MENU_ITEM_H     14
 #define MENU_ITEM_Y0    (MENU_Y + 7)
 #define MENU_ITEM_X     (MENU_X + 5)

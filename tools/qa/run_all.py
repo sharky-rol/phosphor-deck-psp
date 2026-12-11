@@ -167,7 +167,8 @@ def main():
                               ('T5', 't5_audio.py'), ('T6', 't6_eq.py'),
                               ('T7', 't7_viz.py'), ('T9', 't9_modes.py'),
                               ('SMOOTH', 't10_smooth.py'), ('PLAYLIST', 't12_playlist.py'),
-                              ('FULLSCREEN', 't13_fullscreen.py'), ('SESSION', 't14_session.py')):
+                              ('FULLSCREEN', 't13_fullscreen.py'), ('SESSION', 't14_session.py'),
+                              ('BROWSE', 't15_browser.py')):
             cmd = [ROOT / 'tests' / script, '--pbp', pbp]
             if label == 'T6':  # The suite already runs the T3/T4/T5 regressions.
                 cmd.append('--skip-regressions')

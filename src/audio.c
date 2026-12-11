@@ -75,6 +75,7 @@
 #include <stdlib.h>
 #include <limits.h>
 #include <string.h>
+#include <strings.h>
 #include "minimp3.h"
 #include "audio.h"
 #include "eq.h"
@@ -107,7 +108,7 @@
 /* ------------------------------------------------------------------- model */
 
 static track_t tracks[MAX_TRACKS];
-static int n_tracks;
+static volatile int n_tracks;
 static uint32_t status_flags;
 static uint32_t first_title_hash, first_title_len;
 
@@ -169,7 +170,7 @@ static uint32_t fnv32(const char *s) {
     return h;
 }
 
-static int ext_is_mp3(const char *name) {
+int audio_is_mp3(const char *name) {
     size_t n = strlen(name);
     const char *e;
     if (n < 4) return 0;
@@ -688,6 +689,19 @@ void audio_init(void) {
     }
 }
 
+static void publish_playlist(void) {
+    int ok = 0, min = 0;
+    for (int i = 0; i < n_tracks; ++i) {
+        if (tracks[i].duration_est > 0) {
+            ++ok;
+            if (!min || tracks[i].duration_est < min) min = tracks[i].duration_est;
+        }
+    }
+    probe_set(P_DUR_OK, (u32)ok);
+    probe_set(P_DUR_MIN, (u32)min);
+    publish_first();
+}
+
 int audio_scan(void) {
     SceUID dir;
     SceIoDirent ent;
@@ -704,12 +718,16 @@ int audio_scan(void) {
                 memset(&ent, 0, sizeof ent);
                 continue;
             }
-            if (ent.d_name[0] == '.' || !ext_is_mp3(ent.d_name)) {
+            if (ent.d_name[0] == '.' || !audio_is_mp3(ent.d_name)) {
                 memset(&ent, 0, sizeof ent);
                 continue;
             }
             t = &tracks[n_tracks];
-            snprintf(t->path, sizeof t->path, MUSIC_DIR "/%s", ent.d_name);
+            int len = snprintf(t->path, sizeof t->path, MUSIC_DIR "/%s", ent.d_name);
+            if (len < 0 || (size_t)len >= sizeof t->path) {
+                memset(&ent, 0, sizeof ent);
+                continue;
+            }
             id3_parse(t->path, &t->tag);
             id3_display(&t->tag, ent.d_name, t->title, (int)sizeof t->title);
             t->duration_est = estimate_duration(t->path);
@@ -722,27 +740,40 @@ int audio_scan(void) {
     if (n_tracks > 1) qsort(tracks, (size_t)n_tracks, sizeof(track_t), cmp_track);
     perm_n = 0;                       /* playlist changed: drop any shuffle order */
 
-    /* Task 8: prove scan-time duration estimation covered every track. */
-    {
-        int ok = 0, min = 0;
-        for (int i = 0; i < n_tracks; i++) {
-            if (tracks[i].duration_est > 0) {
-                ok++;
-                if (min == 0 || tracks[i].duration_est < min)
-                    min = tracks[i].duration_est;
-            }
-        }
-        probe_set(P_DUR_OK, (u32)ok);
-        probe_set(P_DUR_MIN, (u32)min);
-    }
-
-    publish_first();
+    publish_playlist();
     status_flags |= ST_SCAN_DONE;
     probe_set(P_TRACK_CNT, (uint32_t)n_tracks);
     probe_set(P_TRACK_IDX, cur_idx < 0 ? 0u : (u32)cur_idx);
     probe_set(P_FIRST_TITLE_HASH, first_title_hash);
     probe_set(P_FIRST_TITLE_LEN, first_title_len);
     return n_tracks;
+}
+
+int audio_append(const char *path) {
+    SceIoStat stat;
+    if (!path || strncmp(path, "ms0:/", 5) != 0 || strlen(path) >= AUDIO_PATH_MAX ||
+        !audio_is_mp3(path)) return AUDIO_ADD_INVALID;
+    for (int i = 0; i < n_tracks; ++i)
+        if (strcasecmp(tracks[i].path, path) == 0) return AUDIO_ADD_DUPLICATE;
+    if (n_tracks == MAX_TRACKS) return AUDIO_ADD_FULL;
+    if (sceIoGetstat(path, &stat) < 0 || !FIO_S_ISREG(stat.st_mode) || stat.st_size <= 0)
+        return AUDIO_ADD_INVALID;
+    FILE *f = fopen(path, "rb");
+    if (!f) return AUDIO_ADD_INVALID;
+    fclose(f);
+
+    track_t *t = &tracks[n_tracks];
+    memset(t, 0, sizeof *t);
+    strcpy(t->path, path);
+    id3_parse(path, &t->tag);
+    id3_display(&t->tag, strrchr(path, '/') + 1, t->title, (int)sizeof t->title);
+    t->duration_est = estimate_duration(path);
+    /* The decoder cannot read the new slot until a transport action selects
+     * it. Publish the initialized slot, then invalidate our shuffle order. */
+    ++n_tracks;
+    perm_n = 0;
+    publish_playlist();
+    return AUDIO_ADD_OK;
 }
 
 int audio_count(void) { return n_tracks; }

@@ -18,6 +18,7 @@
 #include <string.h>
 #include "input.h"
 #include "audio.h"
+#include "browser.h"
 #include "eq.h"
 #include "probe.h"
 #include "visual.h"
@@ -168,6 +169,7 @@ static void menu_activate(void) {
     case MENU_ITEM_REMOVE: act_menu_remove(); break;
     case MENU_ITEM_EQTEST: act_menu_eqtest(); break;
     case MENU_ITEM_EXIT:   act_exit(); break;
+    case MENU_ITEM_BROWSE: browser_open(); break;
     default: break;
     }
 }
@@ -259,6 +261,7 @@ void input_init(void) {
     probe_set(P_PLAYSTATE, 0);
     probe_set(P_LAST_ACT, 0);
     probe_set(P_LAST_ACT_CNT, 0);
+    browser_init();
     /* EQ gains + self-test words belong to src/eq.c (eq_init) — no duplicate
      * state here any more. */
 }
@@ -271,6 +274,11 @@ void input_tick(void) {
     cur = pad.Buttons;
     pressed = cur & ~pad_last.Buttons;
     pad_last = pad;
+    if (browser_active()) {
+        shoulder_pending = 0;
+        browser_input(vertical_step(cur, pressed), pressed);
+        return;
+    }
     int was_visual = visual_active();
     shoulder_tick(cur, pressed);
     if (was_visual != visual_active()) return;

@@ -10,9 +10,10 @@
 #include "id3.h"
 
 #define MAX_TRACKS 256
+#define AUDIO_PATH_MAX 256
 
 typedef struct {
-    char path[256];
+    char path[AUDIO_PATH_MAX];
     id3_info_t tag;
     char title[96];          /* display string from id3_display() */
     int duration_est;        /* seconds (CBR estimate; 0 until playback) */
@@ -21,6 +22,10 @@ typedef struct {
 /* Scan ms0:/MUSIC for *.mp3 (case-insensitive), sorted by path. Returns the
  * track count, updates probe [13] (count) and sets ST_SCAN_DONE. */
 int  audio_scan(void);
+int  audio_is_mp3(const char *name);
+enum { AUDIO_ADD_INVALID = 0, AUDIO_ADD_OK, AUDIO_ADD_DUPLICATE, AUDIO_ADD_FULL };
+/* Append on the UI thread only. Existing slots are not moved or overwritten. */
+int  audio_append(const char *path);
 int  audio_count(void);
 const track_t *audio_track(int i);
 
